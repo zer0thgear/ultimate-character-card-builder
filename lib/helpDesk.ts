@@ -215,7 +215,7 @@ export const MACRO_REFERENCE = `Macros UCCB expands in card fields, presets, the
 - {{description}}, {{personality}}, {{scenario}}, {{persona}}, {{mesExamples}}: card and persona fields.
 - {{lastMessage}}, {{lastChatMessage}}, {{lastUserMessage}}, {{lastCharMessage}}: from the chat so far. {{model}}: the model's name.
 - {{random:a,b,c}} or {{random::a::b}}: one option, rolled each time. {{pick:a,b}} or {{pick::a::b}}: one option, the same each time for the same text.
-- {{roll:d20}}, {{roll:2d6+1}}: dice.
+- {{roll:d20}}, {{roll:2d6+1}}: dice; {{roll:20}} is 1d20, and {{roll 1d6}} works too.
 - Variables: {{setvar::name::value}}, {{getvar::name}}, {{addvar::name::n}}, {{incvar::name}}, {{decvar::name}}, and the setglobalvar/getglobalvar/… forms (same store), shared across one prompt.
 - {{time}}, {{date}}, {{weekday}}, {{isotime}}, {{isodate}}, {{idle_duration}}.
 - {{newline}}, {{trim}}, {{noop}}, {{// a comment}} (removed).

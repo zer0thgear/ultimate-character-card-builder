@@ -7,7 +7,8 @@
 //   {{model}}
 //   {{random:a,b,c}} {{random::a::b}} one option, rolled each time
 //   {{pick:a,b}} {{pick::a::b}}      one option, stable for the same text
-//   {{roll:d20}} {{roll:2d6}}        dice
+//   {{roll:d20}} {{roll:2d6+1}}      dice; {{roll:20}} is 1d20, and
+//   {{roll 1d6}}                     SillyTavern's newer spelling works too
 //   {{setvar::name::value}} {{getvar::name}} {{addvar::name::n}}
 //   {{incvar::name}} {{decvar::name}} {{setglobalvar…}} (same, one store)
 //   {{time}} {{date}} {{weekday}} {{isotime}} {{isodate}} {{idle_duration}}
@@ -47,8 +48,11 @@ function hash(text: string): number {
   return h >>> 0;
 }
 
+/** Dice as SillyTavern rolls them: "2d6+1", "d20", or a bare number of
+ *  sides ("20" is 1d20); spaces don't matter. Anything else stays as written. */
 function roll(spec: string, random: () => number): string {
-  const m = spec.trim().replace(/^:+/, '').match(/^(\d*)d(\d+)([+-]\d+)?$/i);
+  const clean = spec.replace(/^\s*:+/, '').replace(/\s+/g, '');
+  const m = (/^\d+$/.test(clean) ? `1d${clean}` : clean).match(/^(\d*)d(\d+)([+-]\d+)?$/i);
   if (!m) return spec;
   const count = Math.min(100, Number(m[1] || 1));
   const sides = Math.max(1, Number(m[2]));
@@ -174,7 +178,10 @@ export function expandMacros(text: string, ctx: MacroContext): string {
   const plain = (t: string) => {
     let out = t;
     for (let pass = 0; pass < 5; pass++) {
-      const next = out.replace(/\{\{([\w]+)(?::((?:(?!\{\{|\}\})[\s\S])*?))?\}\}/g, (whole, name: string, arg?: string) => one(whole, name, arg));
+      const next = out
+        .replace(/\{\{([\w]+)(?::((?:(?!\{\{|\}\})[\s\S])*?))?\}\}/g, (whole, name: string, arg?: string) => one(whole, name, arg))
+        // {{roll 1d6}}: SillyTavern's newer macros take the argument after a space.
+        .replace(/\{\{\s*roll\s+([^{}:]+?)\s*\}\}/gi, (whole, arg: string) => one(whole, 'roll', arg));
       if (next === out) break;
       out = next;
     }
